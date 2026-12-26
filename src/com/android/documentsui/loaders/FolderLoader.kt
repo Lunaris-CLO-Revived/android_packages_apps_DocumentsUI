@@ -67,7 +67,18 @@ class FolderLoader(
 
         val filteredCursor = FilteringCursorWrapper(cursor)
         filteredCursor.filterHiddenFiles(mOptions.showHidden)
-        filteredCursor.filterMimes(mOptions.acceptableMimeTypes, null)
+        val acceptableMimes = mOptions.acceptableMimeTypes
+        if (acceptableMimes.isNotEmpty() &&
+            !acceptableMimes.contains(DocumentsContract.Document.MIME_TYPE_DIR) &&
+            !acceptableMimes.contains("*/*")
+        ) {
+            filteredCursor.filterMimes(
+                acceptableMimes + DocumentsContract.Document.MIME_TYPE_DIR,
+                null
+            )
+        } else {
+            filteredCursor.filterMimes(acceptableMimes, null)
+        }
         if (rejectBeforeTimestamp > 0L) {
             filteredCursor.filterLastModified(rejectBeforeTimestamp)
         }
